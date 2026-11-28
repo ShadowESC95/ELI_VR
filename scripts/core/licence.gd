@@ -8,14 +8,11 @@ extends RefCounted
 
 const HELPER := "native/desktop_bridge/target/release/eli-vr-desktop-bridge"
 const BUY := "geteli.tech"
-const _YES := ["1", "true", "yes", "on"]
 
-## An exported copy needs a licence; running from the source in Godot doesn't, unless
-## ELI_VR_REQUIRE_LICENCE says so.
+## Every copy needs a licence or the trial: an exported build, and the source run in Godot alike.
+## A clone of the repository, opened in the editor, used to run ELI VR with no licence at all.
 static func required() -> bool:
-    if OS.get_environment("ELI_VR_REQUIRE_LICENCE").strip_edges().to_lower() in _YES:
-        return true
-    return OS.has_feature("template")
+    return true
 
 static func release() -> String:
     return str(ProjectSettings.get_setting("application/config/version", ""))

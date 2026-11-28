@@ -116,7 +116,7 @@ eli-vr-desktop-bridge licence activate YOUR-KEY     # 2 if it isn't a key, 3 if 
 eli-vr-desktop-bridge licence remove
 ```
 
-A release build won't open a room without one. Running from source in Godot doesn't ask unless `ELI_VR_REQUIRE_LICENCE=1` is set.
+No copy opens a room without one: a release build, and the source run in Godot alike (that needs the desktop helper built: `cargo build --release` in `native/desktop_bridge`).
 
 ## A picture of a room without a headset
 
