@@ -195,6 +195,10 @@ class Screens(Checked):
     def test_the_core_room_shows_what_is_coming_up_on_your_agenda(self) -> None:
         self.check("the_core_shows_what_is_coming_up")
 
+    def test_what_elis_tasks_wait_on_you_for_is_shown_and_your_yes_goes_to_eli(self) -> None:
+        self.check("the_core_shows_what_elis_tasks_wait_on_you_for")
+        self.check("your_yes_to_a_step_eli_waits_on_goes_to_eli_as_it_reads_it")
+
     def test_a_picture_eli_took_is_pinned_up_as_a_photograph(self) -> None:
         self.check("a_picture_eli_took_is_pinned_up_as_a_photograph")
 

@@ -557,6 +557,35 @@ func _link_checks() -> void:
         told[how] = await _events_for(peer, 1.0)
         link.free()
         peer.close()
+    # your yes to a step a task of ELI's waits on goes to ELI v3 as it reads it: POST /v1/world/answer, the id and the yes
+    var asker = EliLinkClass.new()
+    asker.base_url = "%s:%d" % [EliLinkClass.LOOPBACK, server.get_local_port()]
+    asker.enabled = true
+    root.add_child(asker)
+    var socket: WebSocketPeer = await _accept(server)
+    var sent := {}
+    if socket != null:
+        socket.send_text(JSON.stringify(state))
+        socket.send_text(JSON.stringify({"type": "welcome", "version": 2, "capabilities": ["world-state", "asks"], "server": "stand-in"}))
+        var ready_by := Time.get_ticks_msec() + 3000
+        while Time.get_ticks_msec() < ready_by and not asker.can("asks"):
+            socket.poll()
+            await process_frame
+        var got := {}
+        var ask := func(): got["result"] = await asker.answer("p1", true)
+        ask.call()
+        sent = await _http_once(server, {"ok": true, "goal_id": "g1", "outcome": "agreed", "detail": ""})
+        var done_by := Time.get_ticks_msec() + 3000
+        while Time.get_ticks_msec() < done_by and not got.has("result"):
+            socket.poll()
+            await process_frame
+        sent["outcome"] = str(got["result"].payload.get("outcome", "")) if got.has("result") and got["result"].ok else "no answer"
+        socket.close()
+    root.remove_child(asker)
+    asker.free()
+    _check("your_yes_to_a_step_eli_waits_on_goes_to_eli_as_it_reads_it", sent.get("path", "") == "/v1/world/answer"
+           and sent.get("body", {}) == {"proposal_id": "p1", "yes": true, "always": false} and sent["outcome"] == "agreed"
+           and "asks" in EliLinkClass.WANTS, str(sent))
     server.stop()
     _check("closing_the_window_or_ending_the_app_tells_eli_the_session_ended",
            told.values().all(func(t): return t == ["vr_session_ended"]), str(told))
@@ -578,6 +607,36 @@ func _accept(server: TCPServer) -> WebSocketPeer:
                 return peer
         await process_frame
     return null
+
+# One HTTP request taken on `server` and answered with `reply`: the path and the JSON body it carried.
+func _http_once(server: TCPServer, reply: Dictionary) -> Dictionary:
+    var until := Time.get_ticks_msec() + 5000
+    var peer: StreamPeerTCP = null
+    var raw := PackedByteArray()
+    while Time.get_ticks_msec() < until:
+        if peer == null and server.is_connection_available():
+            peer = server.take_connection()
+        if peer != null:
+            peer.poll()
+            var waiting := peer.get_available_bytes()
+            if waiting > 0:
+                raw.append_array(peer.get_data(waiting)[1])
+            var text := raw.get_string_from_utf8()
+            var split := text.find("\r\n\r\n")
+            if split >= 0:
+                var length := 0
+                for header in text.substr(0, split).split("\r\n"):
+                    if header.to_lower().begins_with("content-length:"):
+                        length = int(header.get_slice(":", 1).strip_edges())
+                if raw.size() >= split + 4 + length:
+                    var body := text.substr(split + 4)
+                    var out := JSON.stringify(reply).to_utf8_buffer()
+                    peer.put_data(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % out.size()).to_utf8_buffer())
+                    peer.put_data(out)
+                    var parsed = JSON.parse_string(body)
+                    return {"path": text.get_slice(" ", 1), "body": parsed if typeof(parsed) == TYPE_DICTIONARY else {}}
+        await process_frame
+    return {"path": "never asked"}
 
 # What the far end heard: the events in it, by type.
 func _heard(peer: WebSocketPeer) -> Array:

@@ -52,11 +52,14 @@ READ = {
                  "weeks": {"array<accuracy_week>"}},
     "accuracy_week": {"from": {"number"}, "n": {"int"}, "right": {"number|null"}},
     "form": {"shape": {"str"}, "colour": {"str"}, "pos": {"array<number>"}},
+    # the Orbital Core's board of what ELI's tasks wait on you for (EliReadout.asks_lines) and the console's answer
+    # (app.gd eli_answer)
+    "ask": {"proposal_id": {"str"}, "task": {"str"}, "step": {"str"}, "state": {"str"}},
 }
 # what ELI VR asks for in its hello (EliLink.WANTS) and its rooms read from the "can" they are given
-CAPABILITIES = {"books", "evidence", "kept-records"}
+CAPABILITIES = {"books", "evidence", "kept-records", "asks"}
 # where the rooms look for them in the message
-MESSAGE = {"objects": "array<object>", "thoughts": "array<thought>", "evidence": "evidence"}
+MESSAGE = {"objects": "array<object>", "thoughts": "array<thought>", "evidence": "evidence", "asks": "array<ask>"}
 
 
 class Contract(unittest.TestCase):

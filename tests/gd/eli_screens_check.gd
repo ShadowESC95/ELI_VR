@@ -291,6 +291,16 @@ func _run() -> void:
     core.show_eli({"connected": true, "state": {"coming_up": []}})
     var none_ok: bool = _texts(core._coming)[0] == "nothing on the agenda"
     _check("the_core_shows_what_is_coming_up", coming_ok and none_ok, str(agenda))
+    # what ELI's own tasks wait on you for goes above the agenda, task then step, from ELI v3's own example message
+    var example = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/world_feed_v2_example.json"))
+    var sent_asks: Array = example.get("asks", []) if typeof(example) == TYPE_DICTIONARY else []
+    core.show_eli({"connected": true, "state": {"asks": sent_asks, "coming_up": [
+        {"when": 1.0, "said": "today (Mon 2 Nov) at 19:30", "what": "Ferry to the island", "kind": "event"}]}})
+    var asked := _texts(core._coming)
+    var asked_ok: bool = not sent_asks.is_empty() and str(asked[0]).begins_with("waits for your yes") \
+        and asked[1] == str(sent_asks[0]["task"]) and asked[2] == "  " + str(sent_asks[0]["step"]) \
+        and asked.has("today (Mon 2 Nov) at 19:30")
+    _check("the_core_shows_what_elis_tasks_wait_on_you_for", asked_ok, str(asked))
     var wall = EvidenceWall.new()
     root.add_child(wall)
     wall.build({}, Settings.new())

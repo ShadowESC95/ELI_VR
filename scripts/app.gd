@@ -463,6 +463,8 @@ func apply_console_action(kind: String, value: String) -> void:
                 eli_play_request("set up the range")
             elif value == "undo":
                 eli_undo()
+            elif value == "yes" or value == "no":
+                eli_answer(value == "yes")
         "system":
             if value == "calibration" and calibration_widget:
                 calibration_widget.toggle()
@@ -912,6 +914,23 @@ func eli_undo() -> void:
         _on_eli_failed(result)
     else:
         _eli_say_briefly("taken back" if bool(result.payload.get("ok", false)) else "nothing to take back")
+
+# The console's yes or no, to the oldest step ELI's tasks wait on you for (the message's asks).
+func eli_answer(yes: bool) -> void:
+    if eli_link == null or not eli_link.can("asks"):
+        return
+    var asks: Array = _eli_state.get("asks", [])
+    if asks.is_empty():
+        _eli_say_briefly("nothing waits for your answer")
+        return
+    var ask: Dictionary = asks[0]
+    var result = await eli_link.answer(str(ask.get("proposal_id", "")), yes)
+    if not result.ok:
+        _on_eli_failed(result)
+    elif not bool(result.payload.get("ok", false)):
+        _eli_say_briefly(str(result.payload.get("detail", "that was not answered")))
+    else:
+        _eli_say_briefly("%s: %s" % [str(result.payload.get("outcome", "")), str(ask.get("task", ""))])
 
 # The user moved one of ELI's things by hand: ELI's world is told where the thing stands.
 func _on_eli_thing_moved(thing_id: String, at: Vector3) -> void:

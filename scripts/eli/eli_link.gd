@@ -28,7 +28,7 @@ const INBOUND_BYTES := 1 << 20          # the most one message from ELI may take
 const SURFACE := "eli_vr"
 const PROTOCOL_VERSIONS := [1, 2]
 const WANTS := ["world-state", "room-events", "scene", "say", "building", "undo", "own-room", "mind", "props", "pictures",
-                "models", "games", "thoughts", "books", "evidence", "kept-records"]
+                "models", "games", "thoughts", "books", "evidence", "kept-records", "asks"]
 const WELCOME_SECONDS := 4.0
 const CLOSE_UNAUTHORISED := 4401
 const CLOSE_INCOMPATIBLE := 4406
@@ -394,6 +394,14 @@ func compose() -> EliResult:
     if not can("building"):
         return EliResult.bad("unsupported")
     return await _answer(await _post("/v1/world/compose", PackedByteArray(), "application/json", 300.0))
+
+# Your yes or no to a step a task of ELI's waits on (the message's asks); always: ELI may take that kind of step
+# by itself from now on.
+func answer(proposal_id: String, yes: bool, always := false) -> EliResult:
+    if not can("asks"):
+        return EliResult.bad("unsupported")
+    var body := JSON.stringify({"proposal_id": proposal_id, "yes": yes, "always": always})
+    return await _answer(await _post("/v1/world/answer", body.to_utf8_buffer(), "application/json", 20.0))
 
 # How a game ELI set went (EliPlay): the score is kept by ELI's world, the pieces leave, ELI remembers.
 func played(game_id: String, result: Dictionary) -> EliResult:

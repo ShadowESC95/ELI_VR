@@ -336,7 +336,8 @@ const RADIO_AT := Vector3(3.7, 0.0, 0.4)
 func _radio_table() -> void:
     prop("side_table_01", RADIO_AT, rad_to_deg(atan2(-RADIO_AT.x, -RADIO_AT.z)))
 
-# On your left, opposite the radio: a standing screen of what is coming up on your agenda.
+# On your left, opposite the radio: a standing screen of what ELI's tasks wait on you for, then what is coming up
+# on your agenda.
 func _coming_up_board() -> void:
     var at := Vector3(-RADIO_AT.x, 0.0, RADIO_AT.z)
     var steel := MaterialKitClass.metal("brushed_metal", 0.6, Color(0.6, 0.62, 0.66), 0.6)
@@ -430,13 +431,16 @@ func pin_spot(kind: String, index: int) -> Variant:
 
 func show_eli(eli: Dictionary) -> void:
     if _coming != null:
+        var asked := EliReadout.asks_lines(eli, accent)
         var soon := EliReadout.coming_lines(eli, accent)
+        if not asked.is_empty():
+            asked = [["waits for your yes (ELI: YES / ELI: NO)", EliReadout.TROUBLE]] + asked + [["", EliReadout.PALE]]
         if not bool(eli.get("connected", false)):
             _coming.show_idle(EliReadout.idle_reason(eli))
-        elif soon.is_empty():
+        elif asked.is_empty() and soon.is_empty():
             _coming.show_idle("nothing on the agenda")
         else:
-            _coming.show_lines(soon)
+            _coming.show_lines(asked + soon)
     if _screens.size() < CONSOLES.size():
         return
     if not bool(eli.get("connected", false)):

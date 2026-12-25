@@ -146,6 +146,17 @@ static func coming_lines(eli: Dictionary, tint: Color) -> Array:
         lines.append(["  " + ("remind: " if str(item.get("kind", "")) == "reminder" else "") + what, tint])
     return lines
 
+## What ELI's own tasks wait on you for, oldest first: the task, then the step it waits on.
+static func asks_lines(eli: Dictionary, tint: Color) -> Array:
+    var lines := []
+    for item in (eli.get("state", {}) as Dictionary).get("asks", []):
+        if typeof(item) != TYPE_DICTIONARY:
+            continue
+        lines.append([str(item.get("task", "")), PALE])
+        var step := str(item.get("step", ""))
+        lines.append(["  " + (step if step != "" else str(item.get("state", ""))), tint])
+    return lines
+
 ## What a screen says when ELI cannot be read.
 static func idle_reason(eli: Dictionary) -> String:
     return "ELI is not connected" if not bool(eli.get("connected", false)) else "nothing yet"

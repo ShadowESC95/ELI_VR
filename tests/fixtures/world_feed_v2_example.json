@@ -876,5 +876,13 @@
     "also": []
    }
   ]
- }
+ },
+ "asks": [
+  {
+   "proposal_id": "0f11223086c34e38aa68ead8655c2452",
+   "task": "Tidy the notes folder",
+   "step": "run git push",
+   "state": "waits for your answer"
+  }
+ ]
 }
