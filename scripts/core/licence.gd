@@ -21,6 +21,10 @@ static func helper_path() -> String:
     var name := HELPER + (".exe" if OS.get_name() == "Windows" else "")
     # beside the app, or a few folders up from inside a macOS .app or an AppImage
     var dir := OS.get_executable_path().get_base_dir()
+    # inside the macOS app: macOS runs a download from a copy of the app alone, and a user drags only it
+    var within := dir.path_join(name.get_file())
+    if FileAccess.file_exists(within):
+        return within
     for _i in 5:
         if FileAccess.file_exists(dir.path_join(name)):
             return dir.path_join(name)

@@ -323,9 +323,27 @@ jobs:
           path: native/desktop_bridge/target/release/${{ matrix.bin }}
           if-no-files-found: error
 
+  mac-app:
+    name: macos app (with its licence check inside)
+    needs: [export, bridge]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*-macos"
+          path: in
+      - run: bash packaging/macos/build_app.sh in/export-macos/ELI-VR.zip in/bridge-macos/eli-vr-desktop-bridge ELI-VR-app.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 3
+          name: app-macos
+          path: ELI-VR-app.zip
+          if-no-files-found: error
+
   package:
-    name: package and publish
-    needs: [check, export, bridge]
+    name: package
+    needs: [check, export, bridge, mac-app]
     runs-on: ubuntu-24.04
     env:
       VERSION: ${{ needs.check.outputs.version }}
@@ -377,11 +395,10 @@ jobs:
           zip -qr "dist/$W.zip" "$W"
 
           M="ELI_VR-$VERSION-macos-universal"
-          mkdir -p "$M/launch" "$M/$HELPER"
-          unzip -q in/export-macos/ELI-VR.zip -d "$M"
-          cp in/bridge-macos/eli-vr-desktop-bridge "$M/$HELPER/"
+          mkdir -p "$M/launch"
+          unzip -q in/app-macos/ELI-VR-app.zip -d "$M"
           cp launch/start-desktop-bridge-macos.command "$M/launch/"
-          chmod +x "$M/$HELPER/eli-vr-desktop-bridge" "$M"/launch/*.command
+          chmod +x "$M"/launch/*.command
           common "$M"
           zip -qry "dist/$M.zip" "$M"
 
@@ -464,8 +481,39 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  open-macos:
+    # The finished download on both kinds of Mac, opened as a user opens it. A new machine: the trial starts.
+    name: open the download (${{ matrix.runner }})
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-packages
+          path: dist
+      - name: macOS opens ELI VR from the download, and it reaches a room
+        run: bash packaging/macos/open_check.sh dist/*-macos-universal.zip "ELI VR ready" --headless --xr-mode off --quit-after 240
+
+  publish:
+    name: publish
+    needs: [check, package, open-macos]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-packages
+          path: dist
       - name: Publish the Release
-        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

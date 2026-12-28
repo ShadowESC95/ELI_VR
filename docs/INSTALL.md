@@ -23,7 +23,7 @@ A headset is optional everywhere. Without one, ELI VR opens as a normal 3D windo
 
 | | Minimum |
 |---|---|
-| OS | Linux x86_64, Windows 10/11 64-bit, or macOS 11+ (Apple Silicon or Intel) |
+| OS | Linux x86_64, Windows 10/11 64-bit, or macOS: 13 or later on Apple Silicon, 11 or later on Intel |
 | GPU | Anything with Vulkan 1.0 or newer. Older cards can use the OpenGL fallback. |
 | RAM | 8 GB. 16 GB is comfortable. |
 | Disk | A source checkout is about 670 MB, and Godot's import of it adds about 2.7 GB the first time it starts. A release build's size is on the Releases page |
@@ -207,12 +207,12 @@ VR is not available on macOS because there is no common OpenXR runtime for it. E
 
 ### Release build
 
-1. Download `ELI_VR-<version>-macos-universal.zip` from the [Releases](https://github.com/ShadowESC95/ELI_VR/releases) page. It runs on Apple Silicon and Intel.
-2. Unzip it and move the folder where you want it.
-3. The app is not notarised, so the first launch needs one extra step. Either right-click the app, choose **Open**, then **Open** again, or clear the quarantine flag in Terminal:
+1. Download `ELI_VR-<version>-macos-universal.zip` from the [Releases](https://github.com/ShadowESC95/ELI_VR/releases) page. It runs on Apple Silicon (macOS 13 or later) and Intel (11 or later).
+2. Unzip it and drag **ELI VR.app** to Applications.
+3. The app is not notarised, so the first launch needs one extra step. Open it, click **Done** when macOS says it cannot verify it, then System Settings → Privacy & Security → **Open Anyway** (on macOS 14 and earlier, right-click the app and choose **Open** does the same). Or clear the quarantine flag in Terminal:
 
    ```bash
-   xattr -dr com.apple.quarantine "ELI VR.app"
+   xattr -dr com.apple.quarantine "/Applications/ELI VR.app"
    ```
 
 4. After that it opens like any other app.
