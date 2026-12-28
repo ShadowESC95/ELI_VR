@@ -125,7 +125,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/godot"
-          unzip -q .godot-dl/godot.zip -d "$RUNNER_TEMP/godot"
+          if command -v unzip > /dev/null; then unzip -q .godot-dl/godot.zip -d "$RUNNER_TEMP/godot"
+          else python -m zipfile -e .godot-dl/godot.zip "$RUNNER_TEMP/godot"; fi   # GitHub's Windows machine has no unzip
           GODOT="$RUNNER_TEMP/godot/${{ matrix.bin }}"
           chmod +x "$GODOT" || true
           echo "GODOT_BIN=$GODOT" >> "$GITHUB_ENV"
