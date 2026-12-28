@@ -39,5 +39,17 @@ class ReleaseScan(unittest.TestCase):
         self.assertIn("home directory path", found[0])
 
 
+class TheMacDownload(unittest.TestCase):
+    def test_the_licence_check_is_inside_the_app_and_both_kinds_of_mac_open_it_before_it_is_published(self):
+        """Beside the app the check was lost: macOS runs a downloaded app from a copy of the app alone."""
+        root = Path(__file__).resolve().parents[1]
+        flow = (root / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        self.assertIn("packaging/macos/build_app.sh in/export-macos/ELI-VR.zip in/bridge-macos/eli-vr-desktop-bridge", flow)
+        self.assertIn("runner: [macos-15-intel, macos-15]", flow)
+        self.assertIn("needs: [check, package, open-macos]", flow)
+        self.assertIn("Contents/MacOS/$(basename", (root / "packaging/macos/build_app.sh").read_text(encoding="utf-8"))
+        self.assertIn("dir.path_join(name.get_file())", (root / "scripts/core/licence.gd").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,9 @@
 #!/bin/bash
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BIN="$ROOT/native/desktop_bridge/target/release/eli-vr-desktop-bridge"
+BIN="$ROOT/ELI VR.app/Contents/MacOS/eli-vr-desktop-bridge"   # a download; a checkout builds its own
+[ -x "$BIN" ] || BIN="/Applications/ELI VR.app/Contents/MacOS/eli-vr-desktop-bridge"
+[ -x "$BIN" ] || BIN="$ROOT/native/desktop_bridge/target/release/eli-vr-desktop-bridge"
 
 if [ ! -x "$BIN" ]; then
   echo "Bridge not built. Run native/desktop_bridge/build-macos.sh"
