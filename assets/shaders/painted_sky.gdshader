@@ -1,7 +1,7 @@
 shader_type sky;
 
-// A sky ELI painted himself: two colours, as many stars as he wants, and a
-// sun wherever he put it.
+// A sky ELI made itself: two colours, as many stars as it wants, and a
+// sun wherever it put it.
 
 uniform vec3 top : source_color = vec3(0.02, 0.03, 0.08);
 uniform vec3 horizon : source_color = vec3(0.30, 0.22, 0.40);
