@@ -56,7 +56,7 @@ native/desktop_bridge/target/release/eli-vr-desktop-bridge licence activate YOUR
 native/desktop_bridge/target/release/eli-vr-desktop-bridge licence remove
 ```
 
-Buy one: ko-fi.com/shadowesc95 · jaybridgeman0095@gmail.com
+Buy one: ko-fi.com/shadowesc95 · clearbuild.tech@proton.me
 
 ---
 

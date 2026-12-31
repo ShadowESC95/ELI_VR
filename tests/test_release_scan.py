@@ -48,6 +48,8 @@ class TheMacDownload(unittest.TestCase):
         self.assertIn("runner: [macos-15-intel, macos-15]", flow)
         self.assertIn("needs: [check, package, open-macos]", flow)
         self.assertIn("Contents/MacOS/$(basename", (root / "packaging/macos/build_app.sh").read_text(encoding="utf-8"))
+        self.assertRegex((root / "export_presets.cfg").read_text(encoding="utf-8"), r'privacy/microphone_usage_description="\w')
+        self.assertIn("NSMicrophoneUsageDescription", (root / "packaging/macos/build_app.sh").read_text(encoding="utf-8"))
         self.assertIn("dir.path_join(name.get_file())", (root / "scripts/core/licence.gd").read_text(encoding="utf-8"))
 
 

@@ -32,7 +32,7 @@ The unit tests run the Godot checks in `tests/gd/` where Godot is installed, and
 ## 3. Tag and push
 
 ```bash
-git tag v0.9.29 && git push origin v0.9.29
+git tag v0.9.30 && git push origin v0.9.29
 ```
 
 The `release` workflow does the rest. It fails early if the tag and the three version lines differ.

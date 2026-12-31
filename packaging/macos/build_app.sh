@@ -14,6 +14,8 @@ APP="$WORK/ELI VR.app"
 HELPER="$APP/Contents/MacOS/$(basename "$2")"
 cp "$2" "$HELPER"
 chmod +x "$HELPER"
+# macOS ends a program that listens without saying why in its Info.plist
+plutil -extract NSMicrophoneUsageDescription raw "$APP/Contents/Info.plist" | grep -q .
 codesign --force --sign - "$HELPER"
 codesign --force --sign - --preserve-metadata=entitlements,flags "$APP"
 codesign --verify --deep --strict "$APP"
