@@ -47,7 +47,7 @@ static func own_command() -> String:
         return named
     return OS.get_executable_path() if OS.has_feature("template") else ""
 
-static func record(version: String, command: String) -> Dictionary:
+static func record(version: String, command: String, icon: String) -> Dictionary:
     return {
         "contract": CONTRACT,
         "id": ID,
@@ -55,12 +55,18 @@ static func record(version: String, command: String) -> Dictionary:
         "summary": "ELI's rooms as places to stand in, in a headset or on a monitor, with ELI present.",
         "version": version,
         "edition": ID,
-        "icon": "",
+        "icon": icon,
         "launch": "",
         "needs": ["server"],
         "requires_core": ">=3.0.131",
         "command": [command],
     }
+
+## ELI VR's own icon as a file ELI v3 can open, kept in ELI VR's folder; "" when it cannot be written.
+static func _kept_icon() -> String:
+    var path := ProjectSettings.globalize_path("user://eli-vr.png")
+    var picture := load("res://icon.png") as Texture2D
+    return path if picture != null and picture.get_image().save_png(path) == OK else ""
 
 ## The registration file written or already up to date, "" when there is nothing to register:
 ## ELI v3 is not installed here, or this is not a copy a person starts.
@@ -72,7 +78,7 @@ static func register_with_v3(version: String) -> String:
         return ""
     var folder := v3_data_dir().path_join("bundles")
     var path := folder.path_join("%s.json" % ID)
-    var text := JSON.stringify(record(version, command), "  ") + "\n"
+    var text := JSON.stringify(record(version, command, _kept_icon()), "  ") + "\n"
     if FileAccess.file_exists(path) and FileAccess.get_file_as_string(path) == text:
         return path
     if DirAccess.make_dir_recursive_absolute(folder) != OK:

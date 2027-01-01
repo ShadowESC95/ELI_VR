@@ -22,8 +22,8 @@ mkdir -p "$APPDIR/usr/share"
 cp -a "$PKG" "$APPDIR/usr/share/eli-vr"
 install -m 755 "$HERE/AppRun" "$APPDIR/AppRun"
 cp "$HERE/eli-vr.desktop" "$APPDIR/eli-vr.desktop"
-cp "$PKG/icon.svg" "$APPDIR/eli-vr.svg"
-ln -s eli-vr.svg "$APPDIR/.DirIcon"
+cp "$PKG/icon.png" "$APPDIR/eli-vr.png"
+ln -s eli-vr.png "$APPDIR/.DirIcon"
 
 # appimagetool: one on PATH, else download it.
 TOOL="$(command -v appimagetool || true)"

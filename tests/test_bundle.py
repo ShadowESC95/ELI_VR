@@ -176,6 +176,7 @@ class SelfRegistering(Sandbox):
         for key in ("contract", "id", "title", "summary", "version", "edition", "needs", "requires_core"):
             self.assertEqual(got[key], want[key], key)
         self.assertEqual(got["command"], ["/opt/apps/ELI_VR-x86_64.AppImage"])
+        self.assertEqual(Path(got["icon"]).read_bytes()[:8], b"\x89PNG\r\n\x1a\n", "its icon is a file ELI v3 can open")
 
     def test_without_eli_v3_nothing_is_written(self) -> None:
         self.assertEqual(self._register("/opt/apps/ELI_VR-x86_64.AppImage"), "")
