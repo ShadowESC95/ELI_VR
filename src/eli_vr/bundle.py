@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -207,15 +208,30 @@ def own_command() -> list[str]:
 
 
 # ── registering a separately installed copy with ELI v3 ───────────────────────
-def v3_bundle_dirs() -> list[Path]:
-    """The folders ELI v3 looks in for separately installed bundles."""
+_ELI = re.compile(r"eli_v(\d+)", re.I)
+
+
+def is_eli(name: object) -> bool:
+    """Whether a product or folder name is an ELI these add-ons work with: v3 or any after it."""
+    found = _ELI.fullmatch(str(name or ""))
+    return bool(found) and int(found.group(1)) >= 3  # type: ignore[union-attr]
+
+
+def eli_folders() -> list[Path]:
+    """The per-user folder of every such ELI on this machine, the newest first; v3's when there is none."""
     if os.name == "nt":
         base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
     elif sys.platform == "darwin":
         base = Path.home() / "Library" / "Application Support"
     else:
         base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    out = [base / "ELI_v3" / "bundles"]
+    there = [p for p in base.glob("*") if is_eli(p.name) and p.is_dir()]
+    return sorted(there, key=lambda p: -int(p.name[5:])) or [base / "ELI_v3"]
+
+
+def v3_bundle_dirs() -> list[Path]:
+    """The folders ELI looks in for separately installed bundles: one for every ELI from v3 on."""
+    out = [folder / "bundles" for folder in eli_folders()]
     if os.environ.get("ELI_DATA_DIR"):
         out.append(Path(os.environ["ELI_DATA_DIR"]) / "bundles")
     return out
@@ -234,17 +250,18 @@ def register(target: Path | None = None) -> Path:
     notes where ELI VR is so a copy of this package installed into ELI v3's environment finds
     it too."""
     described = record()
-    folder = target or v3_bundle_dirs()[0]
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{BUNDLE_ID}.json"
-    path.write_text(json.dumps(described, indent=2) + "\n", encoding="utf-8")
+    written = []
+    for folder in [target] if target else [folder / "bundles" for folder in eli_folders()]:
+        folder.mkdir(parents=True, exist_ok=True)
+        written.append(folder / f"{BUNDLE_ID}.json")
+        written[-1].write_text(json.dumps(described, indent=2) + "\n", encoding="utf-8")
     config_dir().mkdir(parents=True, exist_ok=True)
     if described["icon"]:
         shutil.copyfile(_ICON, described["icon"])
     where = app_file() if os.environ.get("ELI_VR_APP") else (home() or app_file())
     if where is not None:
         (config_dir() / "location").write_text(str(where) + "\n", encoding="utf-8")
-    return path
+    return written[0]
 
 
 def unregister(target: Path | None = None) -> list[Path]:

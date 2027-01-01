@@ -100,6 +100,9 @@ class Alive(Checked):
         self.check("the_session_is_told_once_whichever_comes_first")
         self.check("closing_the_window_or_ending_the_app_tells_eli_the_session_ended")
 
+    def test_time_spent_with_eli_closed_is_told_when_eli_is_there(self) -> None:
+        self.check("time_spent_with_eli_closed_is_told_when_eli_is_there")
+
     def test_the_hello_says_how_big_a_message_the_link_takes(self) -> None:
         self.check("the_hello_says_how_big_a_message_the_link_takes")
 

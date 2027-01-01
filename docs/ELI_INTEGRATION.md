@@ -19,7 +19,7 @@ python3 tools/eli_vr.py eli on                                # remembered, sour
 ./ELI-VR.x86_64 -- --eli-link=on                              # release build, this run only
 ```
 
-Off again with `python3 tools/eli_vr.py eli off`. If ELI is not running, ELI VR says so on the status line and keeps trying quietly.
+Off again with `python3 tools/eli_vr.py eli off`. If ELI is not running, ELI VR says so on the status line and keeps trying quietly. The visit itself is kept on this computer (when, how long, which rooms, `visits.json` beside ELI VR's settings) and told to ELI when it is next there, filed under the day it was: with ELI v3 3.0.205 or newer, and only while the link is switched on.
 
 ## What you get
 

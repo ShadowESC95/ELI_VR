@@ -9,35 +9,42 @@ extends RefCounted
 const ID := "vr"
 const CONTRACT := 1
 
-## ELI v3's own folder on this machine, where it looks for registered bundles.
-static func v3_data_dir() -> String:
+## Whether a product or folder name is an ELI this works with: v3 or any after it.
+static func is_eli(name: String) -> bool:
+    var low := name.to_lower()
+    return low.begins_with("eli_v") and low.substr(5).is_valid_int() and int(low.substr(5)) >= 3
+
+## The folder of every such ELI on this machine, the newest first: where it looks for registered
+## bundles and says which port it serves on.
+static func eli_data_dirs() -> Array:
+    var base := ""
     match OS.get_name():
         "Windows":
-            var local := OS.get_environment("LOCALAPPDATA")
-            if local.is_empty():
-                local = OS.get_environment("USERPROFILE").path_join("AppData/Local")
-            return local.path_join("ELI_v3")
+            base = OS.get_environment("LOCALAPPDATA")
+            if base.is_empty():
+                base = OS.get_environment("USERPROFILE").path_join("AppData/Local")
         "macOS":
-            return OS.get_environment("HOME").path_join("Library/Application Support/ELI_v3")
+            base = OS.get_environment("HOME").path_join("Library/Application Support")
         _:
-            var data := OS.get_environment("XDG_DATA_HOME")
-            if data.is_empty():
-                data = OS.get_environment("HOME").path_join(".local/share")
-            return data.path_join("ELI_v3")
+            base = OS.get_environment("XDG_DATA_HOME")
+            if base.is_empty():
+                base = OS.get_environment("HOME").path_join(".local/share")
+    var names := Array(DirAccess.get_directories_at(base)).filter(is_eli) if DirAccess.dir_exists_absolute(base) else []
+    names.sort_custom(func(a, b): return int(a.substr(5)) > int(b.substr(5)))
+    return names.map(func(name): return base.path_join(name))
 
-## The port a running ELI v3 says it serves on (ELI v3 writes server.json in its folder while it
-## serves); 0 when none says so.
+## The port a running ELI says it serves on (it writes server.json in its folder while it serves);
+## 0 when none says so.
 static func v3_serving_port() -> int:
-    var text := FileAccess.get_file_as_string(v3_data_dir().path_join("server.json"))
-    if text.is_empty():
-        return 0
-    var note = JSON.parse_string(text)
-    if typeof(note) != TYPE_DICTIONARY or str(note.get("product", "")) != "eli_v3":
-        return 0
-    return int(note.get("port", 0))
+    for folder in eli_data_dirs():
+        var text := FileAccess.get_file_as_string(folder.path_join("server.json"))
+        var note = JSON.parse_string(text) if not text.is_empty() else null
+        if typeof(note) == TYPE_DICTIONARY and is_eli(str(note.get("product", ""))) and int(note.get("port", 0)) > 0:
+            return int(note["port"])
+    return 0
 
 static func eli_v3_installed() -> bool:
-    return DirAccess.dir_exists_absolute(v3_data_dir())
+    return not eli_data_dirs().is_empty()
 
 ## What a person starts to open this copy: the launcher says (the AppImage, or launch/eli-vr.sh);
 ## an exported build on its own is its executable. A run from the editor is nothing to list.
@@ -76,9 +83,15 @@ static func register_with_v3(version: String) -> String:
     var command := own_command()
     if command.is_empty():
         return ""
-    var folder := v3_data_dir().path_join("bundles")
-    var path := folder.path_join("%s.json" % ID)
     var text := JSON.stringify(record(version, command, _kept_icon()), "  ") + "\n"
+    var first := ""
+    for home in eli_data_dirs():
+        var path := _written(home.path_join("bundles"), text)
+        first = path if first.is_empty() else first
+    return first
+
+static func _written(folder: String, text: String) -> String:
+    var path := folder.path_join("%s.json" % ID)
     if FileAccess.file_exists(path) and FileAccess.get_file_as_string(path) == text:
         return path
     if DirAccess.make_dir_recursive_absolute(folder) != OK:

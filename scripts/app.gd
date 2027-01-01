@@ -6,6 +6,7 @@ const CapabilityClass = preload("res://scripts/core/capability_detector.gd")
 const NetworkPolicyClass = preload("res://scripts/core/network_policy.gd")
 const RuntimeOptimizerClass = preload("res://scripts/core/runtime_optimizer.gd")
 const EliLinkClass = preload("res://scripts/eli/eli_link.gd")
+const EliVisitsClass = preload("res://scripts/eli/eli_visits.gd")
 const EliBundleClass = preload("res://scripts/eli/eli_bundle.gd")
 const EliRoomLightClass = preload("res://scripts/eli/eli_room_light.gd")
 const EliMotionClass = preload("res://scripts/eli/eli_motion.gd")
@@ -655,6 +656,10 @@ func _setup_eli() -> void:
     EliBook.link = eli_link
     if not eli_link.enabled:
         return
+    var visits = EliVisitsClass.new()
+    visits.name = "EliVisits"
+    add_child(visits)
+    visits.setup(eli_link, current_room_name, func(): return xr_active)
 
     eli_presence = EliPresenceClass.new()
     eli_presence.name = "EliPresence"

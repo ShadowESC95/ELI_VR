@@ -9,6 +9,7 @@ const EliMotionClass = preload("res://scripts/eli/eli_motion.gd")
 const EliInitiativeClass = preload("res://scripts/eli/eli_initiative.gd")
 const EliPlayClass = preload("res://scripts/eli/eli_play.gd")
 const EliLinkClass = preload("res://scripts/eli/eli_link.gd")
+const EliVisitsClass = preload("res://scripts/eli/eli_visits.gd")
 const AppScript = preload("res://scripts/app.gd")
 const HudReadoutsClass = preload("res://scripts/ui/hud_readouts.gd")
 const CalibrationWidgetClass = preload("res://scripts/xr/calibration_widget.gd")
@@ -586,6 +587,7 @@ func _link_checks() -> void:
     _check("your_yes_to_a_step_eli_waits_on_goes_to_eli_as_it_reads_it", sent.get("path", "") == "/v1/world/answer"
            and sent.get("body", {}) == {"proposal_id": "p1", "yes": true, "always": false} and sent["outcome"] == "agreed"
            and "asks" in EliLinkClass.WANTS, str(sent))
+    await _visit_checks(server, state)
     server.stop()
     _check("closing_the_window_or_ending_the_app_tells_eli_the_session_ended",
            told.values().all(func(t): return t == ["vr_session_ended"]), str(told))
@@ -593,6 +595,55 @@ func _link_checks() -> void:
     _check("the_hello_says_how_big_a_message_the_link_takes", str(hello.get("type", "")) == "hello"
            and int(hello.get("max_message", 0)) == EliLinkClass.INBOUND_BYTES and "books" in hello.get("capabilities", [])
            and "evidence" in hello.get("capabilities", []), str(hello))
+
+# Time spent with ELI closed is kept over a restart, told when the link is whole, and then let go of.
+func _visit_checks(server: TCPServer, state: Dictionary) -> void:
+    var link = EliLinkClass.new()
+    root.add_child(link)
+    var first = EliVisitsClass.new()
+    root.add_child(first)
+    first.setup(link, func(): return "Core Room", func(): return true)
+    first._seen()
+    first._close()
+    var short := FileAccess.file_exists(EliVisitsClass.FILE)
+    first._seen()
+    first._open["started"] -= 600       # ten minutes ago
+    var began = first._open["started"]
+    root.remove_child(first)            # ELI VR closes
+    first.free()
+    root.remove_child(link)
+    link.free()
+    var kept := FileAccess.file_exists(EliVisitsClass.FILE)
+
+    link = EliLinkClass.new()
+    link.base_url = "%s:%d" % [EliLinkClass.LOOPBACK, server.get_local_port()]
+    link.enabled = true
+    root.add_child(link)
+    var later = EliVisitsClass.new()
+    root.add_child(later)
+    later.setup(link, func(): return "Workshop", func(): return false)
+    var peer: WebSocketPeer = await _accept(server)
+    var sent := {}
+    if peer != null:
+        peer.send_text(JSON.stringify(state))
+        peer.send_text(JSON.stringify({"type": "welcome", "version": 2, "capabilities": ["world-state", "visits"], "server": "stand-in"}))
+        peer.poll()
+        sent = await _http_once(server, {"ok": true})
+        var until := Time.get_ticks_msec() + 3000
+        while Time.get_ticks_msec() < until and not later._past.is_empty():
+            peer.poll()
+            await process_frame
+        peer.close()
+    var body: Dictionary = sent.get("body", {})
+    var visit: Dictionary = body.get("payload", {})
+    _check("time_spent_with_eli_closed_is_told_when_eli_is_there", not short and kept and sent.get("path", "") == "/v1/world/event"
+           and body.get("event_type", "") == "vr_visit" and visit.get("rooms", []) == ["Core Room"] and visit.get("headset") == true
+           and int(visit.get("started", 0)) == int(began) and int(visit.get("ended", 0)) - int(began) >= 600
+           and later._past.is_empty() and FileAccess.get_file_as_string(EliVisitsClass.FILE) == "[]", str([short, kept, sent, later._past]))
+    root.remove_child(later)
+    later.free()
+    root.remove_child(link)
+    link.free()
 
 func _accept(server: TCPServer) -> WebSocketPeer:
     var peer: WebSocketPeer = null

@@ -213,6 +213,16 @@ class FindingEli(Sandbox):
         (folder / "server.json").write_text(json.dumps({"product": "eli_v3", "port": 8082, "pid": 1}))
         self.assertEqual(self._port(), "8082")
 
+    def test_a_later_eli_is_found_too_and_told_of_this_copy(self) -> None:
+        for name, port in (("ELI_v2", 8080), ("ELI_v3", 8082), ("ELI_v4", 8084)):
+            (self.tmp / "data" / name).mkdir(parents=True)
+            (self.tmp / "data" / name / "server.json").write_text(json.dumps({"product": name.lower(), "port": port}))
+        self.assertEqual(self._port(), "8084")
+        self.assertEqual([p.name for p in bundle.eli_folders()], ["ELI_v4", "ELI_v3"])
+        with mock.patch.dict(os.environ, {"ELI_VR_APP": __file__}):
+            bundle.register()
+        self.assertEqual([p.parents[1].name for p in bundle.unregister()], ["ELI_v4", "ELI_v3"])
+
     def test_a_note_from_anything_but_eli_v3_is_not_trusted(self) -> None:
         folder = self.tmp / "data" / "ELI_v3"
         folder.mkdir(parents=True)
