@@ -32,9 +32,9 @@ A headset is optional everywhere. Without one, ELI VR opens as a normal 3D windo
 
 Running from source also needs **Godot 4.7.2** (standard build, not .NET) from <https://godotengine.org/download>.
 
-Python 3.10 or newer is only needed for the helper tools in `tools/` and for putting ELI VR on ELI v3's list of bundles. The app itself does not use it.
+Python 3.10 or newer is only needed for the helper tools in `tools/`, for the Linux Wayland desktop helper and for putting ELI VR on ELI v3's list of bundles by hand. The app itself does not use it.
 
-What has actually been tested is listed in the [README](../README.md#status). Linux with a Rift CV1 is the reference setup; Windows and macOS builds come out of CI and have not been run on real machines yet.
+What has actually been tested is listed in the [README](../README.md#status). Linux with a Rift CV1 is the reference setup; Windows and macOS builds come out of CI, which opens the Mac app on both kinds of Mac; no person has run them yet.
 
 ## Your licence
 
@@ -396,7 +396,7 @@ ELI VR names no model. Whichever model ELI v3 has loaded answers, and speech goe
 
 ### Opened from ELI v3
 
-ELI v3 lists the ELI applications installed beside it (its bundles) and opens them: it asks at start-up, and there is a Bundles menu and `eli --bundle vr`. To put ELI VR on that list, tell ELI v3 once where this copy is:
+ELI v3 lists the ELI applications installed beside it (its bundles) and opens them: it asks at start-up, and there is a Bundles menu and `eli --bundle vr`. ELI VR puts itself on that list each time it starts, where ELI v3 is installed. To do it without starting it:
 
 | You have | Run once |
 |---|---|
@@ -413,7 +413,7 @@ That writes one small file, `vr.json`, where ELI v3 looks for bundles:
 | Windows | `%LOCALAPPDATA%\ELI_v3\bundles\` |
 | macOS | `~/Library/Application Support/ELI_v3/bundles/` |
 
-Move or rename ELI VR afterwards and ELI v3 stops listing it; register again from the new place. `--unregister-eli`, or `tools/register_eli_bundle.py --remove`, takes it off the list.
+Move or rename ELI VR afterwards and ELI v3 stops listing it until ELI VR has been started once, or registered, from the new place. `--unregister-eli`, or `tools/register_eli_bundle.py --remove`, takes it off the list.
 
 Opened from ELI v3, its local server is started for you if it is not already running, and ELI VR comes up with the link on. That needs an ELI v3 newer than 3.0.131; with 3.0.131 itself, switch ELI's server on first.
 
@@ -451,7 +451,7 @@ If you put ELI VR on ELI v3's list, take it off first (`--unregister-eli`, or `t
 
 ## Troubleshooting
 
-**ELI v3 does not list ELI VR.** Run `eli --bundles` in ELI v3. If ELI VR is missing, register it again from where it is now: the registration names the program, and ELI v3 skips one that is no longer there.
+**ELI v3 does not list ELI VR.** Run `eli --bundles` in ELI v3. If ELI VR is missing, start it once from where it is now, or register it again: the registration names the program, and ELI v3 skips one that is no longer there.
 
 **Opened from ELI v3, the status line says ELI is not running.** The port ELI's server uses is held by another program, or your ELI v3 is 3.0.131 and its server was off. Switch the server on in ELI v3 and start ELI VR again.
 

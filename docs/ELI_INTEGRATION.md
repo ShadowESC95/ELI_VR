@@ -52,7 +52,7 @@ How well the model fits beside VR is ELI v3's own loader's work; if the model do
 
 ## Anything at all, and of its own accord
 
-**A thing need not come from a list.** Beside the sixteen named shapes, a thing can be made part by part, up to twenty-four parts: box, ball, cylinder, cone, torus, capsule, prism, a lathe (a profile of `[radius, height]` points turned round), an extrude (an outline pulled up into a solid), a tube (along a path of points), text. Each part has its own place, turn, size, colour, metal, roughness, glow, clearness, and may spin, bob or pulse.
+**A thing need not come from a list.** Beside the named shapes, a thing can be made part by part, up to twenty-four parts: box, ball, cylinder, cone, torus, capsule, prism, a lathe (a profile of `[radius, height]` points turned round), an extrude (an outline pulled up into a solid), a tube (along a path of points), text. Each part has its own place, turn, size, colour, metal, roughness, glow, clearness, and may spin, bob or pulse.
 
 **Real things, and pictures of its own.** Once linked, ELI VR tells ELI v3 (`POST /v1/world/body`, capability `props`) the real things it can draw: every model in `assets/models/`, each with what it is and its size in metres. ELI can place any of them in any room by its id (`"prop": "ArmChair_01"`), at its real size or scaled, set it on something (`height`) and turn it (`turn`, degrees: 0 straight ahead, 90 to the right); a real thing nobody turned faces the middle of the room. ELI can also paint: the shape `painting` with `art`, a style (rings, stripes, waves, cells, blooms, horizon, rays, drift) and two to four colours. A painting hangs where ELI puts it, and one set on the floor stands on an easel. Needs ELI v3 3.0.147 or newer.
 
@@ -62,14 +62,14 @@ A model of three billion parameters or more is offered all of this. A smaller on
 
 **What ELI makes unasked comes from ELI.** Nothing runs on a timer of its own and nothing picks for ELI.
 
-1. When something happens in ELI that has words (an insight is synthesised, a goal is taken on or closed, ELI proposes an improvement to itself) the event already passes through ELI's world. The event is kept there as an *urge*: the moment, in its own words, with where it came from.
+1. When something happens in ELI that has words (an insight is synthesised, a goal is taken on or closed, ELI proposes an improvement to itself, a belief changes, something fails, a game is played, something is done for you) the event already passes through ELI's world. The event is kept there as an *urge*: the moment, in its own words, with where it came from.
 2. When ELI is free (a model already in memory, nobody waiting, your mood not asking for restraint) ELI v3's own background loop lets ELI answer one. A model is never loaded for this.
 3. ELI is given what is truly on its mind, from its records: its persona in its own words, its latest insight, its goals, its recent memories, its tone, its own measures of itself. Then the moment. What ELI makes of the moment is up to ELI: a thing, a change, a new sky, or nothing.
 4. What ELI makes is linked to the record the moment came from and written in ELI's world journal with the reason. If ELI gives no meaning of its own, the moment's words are the meaning.
 
-ELI: BUILD asks now: the oldest urge if one is waiting, otherwise simply what is on ELI's mind. ELI may make nothing.
+ELI: BUILD asks now: the moment ELI is most curious about if one is waiting (the oldest among equals), otherwise simply what is on ELI's mind. ELI may make nothing.
 
-**ELI lives in its rooms** (`scripts/eli/eli_motion.gd`). Its light is not pinned to a spot: it moves among its things and records and stops by each, comes to you while you talk, think and answer together, goes to whatever it makes or changes and streams its light into it while it grows (`EliThings.appeared` / `changed`), rises to the middle when it relights the room (`EliRoomLight.relit`), and leaves and arrives visibly when ELI's world moves it. You going to another room is not ELI leaving: ELI is simply there or not.
+**ELI moves about its rooms** (`scripts/eli/eli_motion.gd`). Its light is not pinned to a spot: it moves among its things and records and stops by each, comes to you while you talk, think and answer together, goes to whatever it makes or changes and streams its light into it while it grows (`EliThings.appeared` / `changed`), rises to the middle when it relights the room (`EliRoomLight.relit`), and leaves and arrives visibly when ELI's world moves it. You going to another room is not ELI leaving: ELI is simply there or not.
 
 **ELI's thoughts** (`scripts/eli/eli_thoughts.gd`). The feed's `mind` (version 2) carries what is on ELI's mind in its records' words: its latest insight, the moments waiting to be made into something, the goal it holds first, its tone. ELI VR lets one rise from ELI's light every so often while it is on its own or thinking.
 
@@ -92,6 +92,7 @@ A game is things ELI made with rules attached. ELI v3 composes it the way it com
 | `sort` | Pieces stand before you with a mat for each kind; let a piece go on its mat; on the wrong one is a miss |
 | `order` | The lights flash in a sequence, one longer each round; hit them in that order |
 | `hide` | One piece is hidden somewhere in the room each round; look at it for a moment, or touch it |
+| `range` | Guns lie on a table a step ahead and targets come up on their poles; take a gun in the grip and pull the trigger. Needs the capability `games` and ELI v3 3.0.157 or newer |
 
 A board ahead of you shows the name, the goal, the score and the time. ELI's lines (what it says at the start, at a hit, at a miss, at the end) are spoken at the start and the end and shown under ELI at a hit or a miss. When the game ends, when you say "stop the game", or when you leave the room, ELI VR tells ELI's world how it went (`POST /v1/world/played`: score, misses, rounds, seconds, abandoned). ELI v3 keeps the result on the game, clears the pieces through its world's policy, writes the game in its journal, remembers it, and keeps the moment as one of its own, so ELI may make something of it later. "How did I do?" has a true answer, and the next game is told how the last went. From ELI v3's own window, "let's play a game in VR" sets one up where you are standing in the headset.
 
@@ -109,7 +110,7 @@ If nothing changed, ELI says so, whatever the model claimed.
 
 **With a very small model** (tried with a 0.6B one) every plain request in the list above does the right thing. Its spoken sentences are clumsy, its names are plain, and what it makes unasked is simple. A larger model is better at all three; the building itself is the same.
 
-Sixteen shapes: orb, pillar, block, slab, arch, ring, crystal, tree, lamp, board, cone, stair, table, seat, pool, beacon. Positions are metres from the middle of the room's floor, `[right, up, forward]`. Sixty things to a room.
+Twenty shapes: orb, pillar, block, slab, arch, ring, crystal, tree, lamp, board, cone, stair, table, seat, pool, beacon, painting, mat, target, arm (the last three are for its games). Positions are metres from the middle of the room's floor, `[right, up, forward]`. Sixty things to a room.
 
 ## What moves between them
 
@@ -158,6 +159,7 @@ The capabilities ELI VR asks for in its `hello` (`WANTS` in `scripts/eli/eli_lin
 | `thoughts` | ELI's silent decisions, for the screens and the thought sheets (the message's `thoughts`) |
 | `books` | ELI's books, their pages fetched when opened (`/v1/world/book/`) |
 | `evidence` | The Evidence Wall's sheets, scoreboard and charts (the message's `evidence`) |
+| `asks` | What ELI's tasks are waiting on you to settle, for the Evidence Wall's projector (the message's `asks`) |
 | `kept-records` | An unchanged record sent by its id alone, below |
 
 **Records are sent whole once.** ELI VR keeps the records of the last world message by id. To a client that asked for `kept-records`, ELI v3 (3.0.165 or newer) sends a record of `objects` whole when it is new, has changed or comes back after leaving the message, and as `{"id": "...", "kept": true}` while it is the same; ELI VR then shows the one it holds. If a record comes by an id ELI VR holds nothing for, the message is not shown and the link is opened anew, which brings every record whole. With an older ELI v3 every message is whole.
@@ -227,7 +229,7 @@ There are two ways ELI v3 can find ELI VR.
 | **Registered.** ELI VR is installed on its own: the AppImage, a release folder, a checkout. | Nothing: it registers itself at each start while ELI v3 is installed. By hand: `--register-eli` on the AppImage or `./launch/eli-vr.sh`, or `python3 tools/register_eli_bundle.py` | As its own program, started by ELI v3 |
 | **Installed beside ELI v3.** The Python package is in ELI v3's own environment. | `pip install -e /path/to/ELI_VR` in that environment | Started from inside ELI v3's process |
 
-Registering writes one file, `vr.json`, into the `bundles` folder of ELI v3's data, and keeps a note of where this copy is, and its icon, in ELI VR's own config folder. `--show` prints what would be written and writes nothing; `--remove` (or `--unregister-eli`) takes it back. The installed package advertises itself under the `eli.bundles` entry point and needs nothing written. If both are there, ELI v3 uses the installed one.
+Registering writes one file, `vr.json`, into the `bundles` folder of ELI v3's data, and keeps a note of where this copy is, and its icon, in ELI VR's own config folder. `--show` prints what would be written and writes nothing; `--remove` (or `--unregister-eli`) takes it back. The installed package advertises itself under the `eli.bundles` entry point and needs nothing written. If both are there, ELI v3 uses the installed one unless the registered copy is newer.
 
 ```bash
 python3 tools/register_eli_bundle.py            # register
@@ -239,11 +241,11 @@ eli-vr where                                    # which copy would be started, a
 
 ### What happens when ELI v3 opens it
 
-ELI Legal runs inside ELI v3 and calls the model directly. ELI VR is a Godot application and cannot, so it reaches ELI over ELI's local server. ELI VR's description says `"needs": ["server"]`, and ELI v3 then:
+A bundle written in Python and installed in ELI v3's own environment runs inside ELI v3 and can call the model directly. ELI VR is a Godot application and cannot, so it reaches ELI over ELI's local server. ELI VR's description says `"needs": ["server"]`, and ELI v3 then:
 
 1. uses its local server if it is already running, or starts one on `127.0.0.1` for as long as ELI VR is open;
 2. tells ELI VR the port (`ELI_API_PORT`);
-3. starts ELI VR with the link on, and waits for it to close.
+3. starts ELI VR with the link on, and waits for it to close;
 4. loads its chat model only once ELI VR is in the room (ELI v3 3.0.151 on), so the plan for the load sees what the headset's runtime and ELI VR hold on the card. While you are there it measures what they hold and keeps the most seen free on that card at the next load; before that was so, the model took the card first and ELI's first reply failed inside CUDA.
 
 On Linux ELI VR is started through its launcher, so the desktop helper comes up with it and the VR runtime it started is stopped again on exit. Options you keep in `~/.config/eli-vr/launch.conf` still apply.
@@ -266,7 +268,7 @@ Without them it uses the folder the package came with (`pip install -e`), then t
 
 ### In ELI v3
 
-ELI v3 carries an edition pack for ELI VR (`eli/editions/vr/`), the same shape as ELI Legal's: a manifest and policy hooks. It is a scaffold. Nothing in ELI VR depends on it; it is where what ELI can do in its rooms will go.
+ELI v3 carries a small manifest for ELI VR (`eli/editions/vr/manifest.json`). It names the files an ELI VR left on the desktop, in Downloads or in an applications folder would have, which is how ELI v3 finds a copy that was never registered. What ELI can do in its rooms is in ELI v3's `eli/world`.
 
 ## Not there yet
 
@@ -278,4 +280,3 @@ ELI v3 carries an edition pack for ELI VR (`eli/editions/vr/`), the same shape a
 - A contradiction in the Anomaly Room is settled by answering ELI in conversation, not from inside the room.
 - Talking and building have been tried flat against ELI v3's real server, not yet with a real microphone in the headset.
 - Opening ELI VR from ELI v3 has been tested with ELI v3's own launch code and a stand-in for the app, not yet into a headset.
-- Licences do not carry editions yet, so ELI v3 allows every bundle.

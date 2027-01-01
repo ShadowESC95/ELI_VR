@@ -19,9 +19,10 @@ Helpers for working on ELI VR. The app does not use any of them at run time. Pyt
 | `validate_project.py` | Project structure, room and theme data, assets that should be there |
 | `network_audit.py` | A remote address in runtime code |
 | `godot_parse_check.sh` | Anything Godot itself will not load |
+| `soak.gd` | A long run without a headset: every place built and taken down over and over, and nothing left behind |
 | `make_release.py --check` | Personal data, machine paths or compiled binaries in what would be published |
 
-`python3 -m unittest discover -s tests` covers the ELI v3 bundle side.
+`python3 -m unittest discover -s tests` covers the ELI v3 bundle side, the shapes of ELI's world feed, the textures' imports and, where Godot is installed, the app itself.
 
 ## Making things
 
@@ -29,6 +30,8 @@ Helpers for working on ELI VR. The app does not use any of them at run time. Pyt
 |---|---|
 | `make_release.py` | Builds the clean source package. The privacy gate runs first and stops it |
 | `prepare_space_assets.py` | Turns the downloaded source imagery into the textures the rooms use. Needs numpy, Pillow and ffmpeg |
+| `prepare_models.py` | Brings downloaded Poly Haven models into `assets/models/`, as the rooms use them |
+| `measure_models.gd` | Writes every model's real size into `assets/models/models.json`. Run after `prepare_models.py` |
 | `set_texture_imports.py` | Sets how Godot imports every texture under `assets/` (the models' too): compressed on the GPU, with mipmaps, normal maps as normal maps. `--check` only says which are not |
 
 ## Linux desktop capture

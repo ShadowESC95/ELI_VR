@@ -19,7 +19,7 @@ Where ELI VR is, and what comes next. Dates are not promised.
 - ELI's real memories in the Memory Archive and its goals in the Upgrade Bay
 - The Evidence Wall showing ELI's real records, one to a sheet, with a scoreboard and charts, and the Anomaly Room its open contradictions
 - ELI's books, taken from a shelf and read in the hand
-- Small games ELI makes up for the room you are in (targets, catch, sort, order, hide), played on its own things, scored, told back and remembered
+- Small games ELI makes up for the room you are in (targets, catch, sort, order, hide, and the range with its guns), played on its own things, scored, told back and remembered
 - Every room furnished with real things: the Core deck's seating and gear, the Simulation Lab's towers, data streams and house hologram, the Debug Basement's stores, bench and services, the platforms' desks, camps and lamps, the forest's undergrowth
 - ELI VR as an ELI v3 bundle: ELI v3 lists it and opens it
 - Release builds for the three systems and a Linux AppImage, with a clean stop of the VR runtime on exit
@@ -42,4 +42,3 @@ Where ELI VR is, and what comes next. Dates are not promised.
 - A native build for standalone headsets
 - Signed and notarised builds
 - Room packs made by other people, loaded from a local file (the installer exists; the app does not load them yet)
-- Licence editions in ELI v3 deciding which bundles open

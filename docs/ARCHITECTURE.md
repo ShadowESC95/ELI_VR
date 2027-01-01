@@ -79,7 +79,7 @@ The app never captures anything itself. It reads frames from a helper on the sam
 
 ## ELI link
 
-`scripts/eli/`, off by default:
+`scripts/eli/`, on where ELI v3 is installed or opened ELI VR, off anywhere else:
 
 | Script | What it does |
 |---|---|
@@ -106,7 +106,7 @@ ELI v3 publishes its room and state; ELI VR draws them. ELI's reasoning, memory 
 
 ## ELI v3 bundle
 
-`src/eli_vr/` is a small Python package and the only Python in the product: how ELI v3 finds ELI VR and starts it. `bundle.py` gives ELI v3 the description its bundle contract asks for and a launch function; `cli.py` is the `eli-vr` command that registers a copy. The Godot app does not use it.
+`src/eli_vr/` is a small Python package, and with the Wayland desktop helper the only Python in the product: how ELI v3 finds ELI VR and starts it. `bundle.py` gives ELI v3 the description its bundle contract asks for and a launch function; `cli.py` is the `eli-vr` command that registers a copy. The Godot app does not use it.
 
 ## Linux session
 
